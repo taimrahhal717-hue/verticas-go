@@ -1,16 +1,94 @@
 <!DOCTYPE html>
-<html>
+<html lang="ar" dir="rtl">
 <head>
   <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
   <title>Verticas</title>
-  <script>
-    fetch('./url.json?t=' + Date.now())
-      .then(r => r.json())
-      .then(d => { if (d.url) window.location.replace(d.url); })
-      .catch(() => document.body.innerText = "Verticas is offline");
-  </script>
+  <style>
+    body {
+      margin: 0;
+      background: #0e0f12;
+      color: #fff;
+      font-family: system-ui, -apple-system, sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      text-align: center;
+      padding: 20px;
+    }
+    .box {
+      max-width: 420px;
+      width: 100%;
+      background: #16181e;
+      border: 1px solid #2a2e39;
+      border-radius: 16px;
+      padding: 24px;
+    }
+    .url {
+      margin: 12px 0 18px;
+      font-size: 13px;
+      color: #9aa4b2;
+      word-break: break-all;
+      direction: ltr;
+    }
+    .btn {
+      display: inline-block;
+      background: #2563eb;
+      color: #fff;
+      text-decoration: none;
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-size: 14px;
+      border: 0;
+      cursor: pointer;
+    }
+  </style>
 </head>
-<body style="background:#0e0f12;color:#fff;font-family:sans-serif;display:flex;justify-content:center;align-items:center;height:100vh;">
-  جاري الاتصال بـ Verticas...
+<body>
+  <div class="box">
+    <div id="status">جاري الاتصال بـ Verticas...</div>
+    <div id="target-url" class="url"></div>
+    <a id="open-btn" class="btn" href="#" style="display:none;">فتح Verticas الآن</a>
+  </div>
+
+  <script>
+    (async () => {
+      const statusEl = document.getElementById("status");
+      const urlEl = document.getElementById("target-url");
+      const btnEl = document.getElementById("open-btn");
+
+      try {
+        if ("serviceWorker" in navigator) {
+          const regs = await navigator.serviceWorker.getRegistrations();
+          for (const r of regs) await r.unregister();
+        }
+
+        const res = await fetch(`./url.json?t=${Date.now()}&r=${Math.random()}`, {
+          cache: "no-store",
+          headers: { "Cache-Control": "no-cache" }
+        });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+
+        const data = await res.json();
+        const target = (data && data.url ? data.url : "").trim();
+        if (!target.startsWith("https://")) throw new Error("Invalid URL");
+
+        urlEl.textContent = target;
+        btnEl.href = target;
+        btnEl.style.display = "inline-block";
+        statusEl.textContent = "تم العثور على السيرفر، جاري التحويل...";
+
+        setTimeout(() => {
+          window.location.replace(target);
+        }, 350);
+      } catch (e) {
+        statusEl.textContent = "Verticas is offline أو لم يتم تحديث url.json بعد";
+      }
+    })();
+  </script>
 </body>
 </html>
